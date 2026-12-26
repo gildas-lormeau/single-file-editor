@@ -1,0 +1,342 @@
+/*
+ * Copyright 2026 Gildas Lormeau
+ * contact : gildas.lormeau <at> gmail.com
+ *
+ * This file is part of SingleFile.
+ *
+ *   The code in this file is free software: you can redistribute it and/or
+ *   modify it under the terms of the GNU Affero General Public License
+ *   (GNU AGPL) as published by the Free Software Foundation, either version 3
+ *   of the License, or (at your option) any later version.
+ *
+ *   The code in this file is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+ *   General Public License for more details.
+ *
+ *   As additional permission under GNU AGPL version 3 section 7, you may
+ *   distribute UNMODIFIED VERSIONS OF THIS file without the copy of the GNU
+ *   AGPL normally required by section 4, provided you include this license
+ *   notice and a URL through which recipients can access the Corresponding
+ *   Source.
+ */
+
+:root {
+	color-scheme: light dark;
+	--background: light-dark(#fff, #1b1d1f);
+	--panel: light-dark(#f3f4f5, #26292c);
+	--border: light-dark(#d5d8db, #3b4045);
+	--text: light-dark(#1d2125, #e6e8ea);
+	--muted: light-dark(#5b646d, #a2abb3);
+	--accent: light-dark(#0b5cad, #7db7f0);
+	--danger: light-dark(#a8201a, #ff9b92);
+	font: 15px/1.45 system-ui, sans-serif;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scrollbar-gutter: stable;
+}
+
+html:has(dialog[open]) {
+	overflow: hidden;
+}
+
+[hidden] {
+	display: none !important;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	background: var(--background);
+	color: var(--text);
+}
+
+body.dragging {
+	outline: 3px dashed var(--accent);
+	outline-offset: -8px;
+}
+
+body.busy {
+	cursor: progress;
+}
+
+body.busy footer button {
+	pointer-events: none;
+}
+
+header,
+main,
+footer {
+	width: 100%;
+	max-width: 1000px;
+	margin: 0 auto;
+	padding: 12px 20px;
+}
+
+header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+
+main {
+	flex: 1;
+}
+
+h1 {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-size: 18px;
+	margin: 0;
+}
+
+#about {
+	margin: 24px 0 0;
+	font-size: 13px;
+	color: var(--muted);
+}
+
+a {
+	color: var(--accent);
+}
+
+h2 {
+	font-size: 18px;
+	margin: 0 0 4px;
+	overflow-wrap: anywhere;
+}
+
+#welcome {
+	border: 1px dashed var(--border);
+	border-radius: 8px;
+	padding: 60px 24px;
+	text-align: center;
+	color: var(--muted);
+}
+
+#message {
+	padding: 10px 14px;
+	border-radius: 6px;
+	background: var(--panel);
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
+#message.error {
+	color: var(--danger);
+}
+
+#details {
+	margin: 0 0 16px;
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+
+button {
+	font: inherit;
+	color: inherit;
+	background: var(--panel);
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	padding: 5px 12px;
+	cursor: pointer;
+}
+
+button:hover {
+	border-color: var(--accent);
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+button:disabled {
+	opacity: .5;
+	cursor: default;
+}
+
+button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: var(--background);
+}
+
+.group {
+	margin-bottom: 20px;
+}
+
+.group-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	padding: 4px 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.group-header h3 {
+	margin: 0;
+	font-size: 15px;
+}
+
+.group-header h3 span,
+.source,
+.size {
+	color: var(--muted);
+	font-weight: normal;
+}
+
+.entry {
+	display: grid;
+	grid-template-columns: 40px minmax(0, 1fr) 80px auto;
+	gap: 12px;
+	align-items: center;
+	padding: 6px 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.thumbnail {
+	width: 40px;
+	height: 32px;
+	object-fit: contain;
+	background: repeating-conic-gradient(#0001 0 25%, #fff1 0 50%) 0 0 / 10px 10px;
+}
+
+.name,
+.source {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.source {
+	font-size: 13px;
+}
+
+.size {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.entry-actions {
+	display: flex;
+	gap: 6px;
+	justify-content: flex-end;
+	min-width: 325px;
+}
+
+.entry-actions button,
+.group-header button {
+	font-size: 13px;
+	padding: 3px 9px;
+}
+
+.removed .name {
+	text-decoration: line-through;
+	color: var(--danger);
+}
+
+.changed .name {
+	color: var(--accent);
+}
+
+footer {
+	position: sticky;
+	bottom: 0;
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	background: var(--background);
+	border-top: 1px solid var(--border);
+}
+
+#summary {
+	flex: 1;
+}
+
+dialog {
+	color: inherit;
+	background: var(--background);
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 18px;
+}
+
+dialog.large[open] {
+	width: min(1100px, 94vw);
+	height: 90vh;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+dialog input {
+	display: block;
+	width: 320px;
+	max-width: 100%;
+	margin: 6px 0;
+	padding: 6px;
+	font: inherit;
+}
+
+#text-help {
+	margin: 0;
+	color: var(--muted);
+}
+
+#password-error {
+	color: var(--danger);
+	margin: 0;
+}
+
+#text,
+#preview-frame {
+	flex: 1;
+	width: 100%;
+	border: 1px solid var(--border);
+}
+
+#text {
+	font: 13px/1.5 ui-monospace, monospace;
+	resize: none;
+}
+
+#preview-frame {
+	background: #fff;
+}
+
+.buttons {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 10px;
+}
+
+@media (max-width: 700px) {
+	.entry {
+		grid-template-columns: 40px minmax(0, 1fr) auto;
+	}
+
+	.entry-actions {
+		grid-column: 1 / -1;
+		min-width: 0;
+	}
+
+	footer {
+		flex-wrap: wrap;
+	}
+
+	#summary {
+		flex-basis: 100%;
+	}
+}

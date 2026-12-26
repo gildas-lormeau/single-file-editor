@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' data:; img-src blob: data:; font-src data:; media-src data:; frame-src data: blob:; form-action 'none'; base-uri 'none'">
+	<title>SingleFile editor</title>
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 847 847' fill='%23083863'%3E%3Cpath fill='%2300acea' d='M120 0C76 0 40 36 40 80v565c0 44 36 80 80 80h407c44 0 80-36 80-80V197L418 0z'/%3E%3Cpath fill='%2300efd1' d='M607 197 418 0v126c0 45 27 71 71 71z'/%3E%3Crect width='224' height='38' x='151' y='329' rx='20'/%3E%3Crect width='278' height='38' x='151' y='422' rx='20'/%3E%3Crect width='216' height='38' x='151' y='515' rx='20'/%3E%3Ccircle fill='%23fedb41' cx='572' cy='612' r='235'/%3E%3Cpath transform='rotate(45 572 612)' d='M536 480q0-18 18-18h36q18 0 18 18v28h-72zM536 530h72v148l-36 78-36-78z'/%3E%3C/svg%3E">
+	<link rel="stylesheet" href="src/app.css">
+</head>
+
+<body>
+	<header>
+		<h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 847 847' fill='%23083863'%3E%3Cpath fill='%2300acea' d='M120 0C76 0 40 36 40 80v565c0 44 36 80 80 80h407c44 0 80-36 80-80V197L418 0z'/%3E%3Cpath fill='%2300efd1' d='M607 197 418 0v126c0 45 27 71 71 71z'/%3E%3Crect width='224' height='38' x='151' y='329' rx='20'/%3E%3Crect width='278' height='38' x='151' y='422' rx='20'/%3E%3Crect width='216' height='38' x='151' y='515' rx='20'/%3E%3Ccircle fill='%23fedb41' cx='572' cy='612' r='235'/%3E%3Cpath transform='rotate(45 572 612)' d='M536 480q0-18 18-18h36q18 0 18 18v28h-72zM536 530h72v148l-36 78-36-78z'/%3E%3C/svg%3E" width="32" height="32" alt=""> SingleFile editor</h1>
+		<button id="open" type="button">Open a file</button>
+	</header>
+	<main>
+		<section id="welcome">
+			<p>Drop a page saved with SingleFile here: HTML, self-extracting or ZIP file.</p>
+			<p>Remove, replace or edit what it holds, then save a new copy with the settings of the original. Everything stays on this computer.</p>
+		</section>
+		<p id="message" role="status" hidden></p>
+		<section id="archive" hidden>
+			<h2 id="title"></h2>
+			<p id="details"></p>
+			<div id="groups"></div>
+		</section>
+		<p id="about">Free software, GNU AGPL v3, <a href="https://github.com/gildas-lormeau/single-file-editor" target="_blank" rel="noopener noreferrer">source code</a>. Part of <a href="https://github.com/gildas-lormeau/SingleFile" target="_blank" rel="noopener noreferrer">SingleFile</a>. Your files are never sent anywhere.</p>
+	</main>
+	<footer id="actions" hidden>
+		<span id="summary"></span>
+		<button id="add" type="button">Add files</button>
+		<button id="reset" type="button">Undo all changes</button>
+		<button id="preview" type="button">Preview</button>
+		<button id="save" type="button" class="primary">Save a copy</button>
+	</footer>
+	<dialog id="password-dialog">
+		<form method="dialog">
+			<label for="password">Password of this file</label>
+			<input id="password" type="password" autocomplete="off">
+			<p id="password-error" hidden>This password does not open the file.</p>
+			<div class="buttons">
+				<button type="submit" value="" formnovalidate>Cancel</button>
+				<button type="submit" value="open" class="primary">Open</button>
+			</div>
+		</form>
+	</dialog>
+	<dialog id="text-dialog" class="large">
+		<h2 id="text-name"></h2>
+		<p id="text-help">Names such as images/1.png stand for the embedded data. Keep a name to keep the file, repeat it to use the file elsewhere.</p>
+		<textarea id="text" spellcheck="false" aria-labelledby="text-name"></textarea>
+		<div class="buttons">
+			<button id="text-cancel" type="button">Cancel</button>
+			<button id="text-apply" type="button" class="primary">Apply</button>
+		</div>
+	</dialog>
+	<dialog id="preview-dialog" class="large">
+		<h2>Preview</h2>
+		<iframe id="preview-frame" sandbox title="Preview of the page"></iframe>
+		<div class="buttons">
+			<button id="preview-close" type="button">Close</button>
+		</div>
+	</dialog>
+	<input id="file-input" type="file" hidden>
+	<script src="src/app.js" type="module"></script>
+</body>
+
+</html>

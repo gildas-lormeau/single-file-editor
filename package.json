@@ -1,0 +1,31 @@
+{
+	"name": "single-file-editor",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Edit the files held by a page saved with SingleFile",
+	"author": "Gildas Lormeau",
+	"license": "AGPL-3.0-or-later",
+	"type": "module",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/gildas-lormeau/single-file-editor.git"
+	},
+	"bugs": {
+		"url": "https://github.com/gildas-lormeau/single-file-editor/issues"
+	},
+	"scripts": {
+		"build": "node build.mjs",
+		"dev": "node build.mjs --dev",
+		"start": "python3 -m http.server 8080 --bind 127.0.0.1",
+		"lint": "eslint .",
+		"test": "deno test --allow-read --no-check test/",
+		"test:ui": "node test/ui.mjs"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"esbuild": "0.27.7",
+		"eslint": "^10.8.1",
+		"playwright": "1.62.0",
+		"single-file-core": "1.35.0"
+	}
+}
