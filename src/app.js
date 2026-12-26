@@ -55,7 +55,7 @@ elements.save.addEventListener("click", () => run(save));
 elements.preview.addEventListener("click", () => run(preview));
 elements["preview-close"].addEventListener("click", () => elements["preview-dialog"].close());
 elements["preview-dialog"].addEventListener("close", () => {
-	elements["preview-frame"].removeAttribute("src");
+	elements["preview-content"].replaceChildren();
 	URL.revokeObjectURL(previewURL);
 });
 addEventListener("dragover", event => {
@@ -333,7 +333,11 @@ async function preview() {
 	const content = archive.isPlainPage ? data : new TextEncoder().encode(await getArchiveContent(data));
 	const type = archive.isPlainPage && !isValidUTF8(data) ? "text/html" : "text/html;charset=utf-8";
 	previewURL = URL.createObjectURL(new Blob([content], { type }));
-	elements["preview-frame"].src = previewURL;
+	// the frame is a new one each time: Firefox sometimes stays on the empty page of a frame that
+	// is already in the document when its URL is set
+	const frame = createElement("iframe", { title: "Preview of the page", src: previewURL });
+	frame.setAttribute("sandbox", "");
+	elements["preview-content"].replaceChildren(frame);
 	elements["preview-dialog"].showModal();
 }
 

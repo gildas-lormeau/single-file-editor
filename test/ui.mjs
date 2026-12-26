@@ -10,6 +10,9 @@ import process from "node:process";
 import playwright from "playwright";
 
 const project = join(dirname(fileURLToPath(import.meta.url)), "..");
+// a removed font, and a script of the page in the preview
+const EXPECTED_MESSAGES = /font load failed|Blocked script execution in 'blob:/;
+const PREVIEW_TIMEOUT = 15000;
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" };
 const [engines = "chromium,firefox,webkit", ...realFiles] = process.argv.slice(2);
 const directory = await mkdtemp(join(tmpdir(), "sfz-editor-"));
@@ -18,7 +21,7 @@ const JPEG_NAME = join(directory, "new.svg");
 await writeFile(JPEG_NAME, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"77\" height=\"33\"><rect width=\"77\" height=\"33\" fill=\"red\"/></svg>");
 await writeFile(join(directory, "report.md"), "# report");
 const PNG_URI = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGP8z8DAwMDAxMDAwMDAAAANHQEDasKb6QAAAABJRU5ErkJggg==";
-await writeFile(join(directory, "plain.html"), "<html><meta charset=utf-8><title>Été</title><style>h1{background:url(" + PNG_URI + ")}</style><h1>Bonjour</h1><img id=a src=" + PNG_URI + "><img id=b src='" + PNG_URI + "'><img id=c src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath/%3E%3C/svg%3E\"></html>");
+await writeFile(join(directory, "plain.html"), "<html><meta charset=utf-8><title>Été</title><style>h1{background:url(" + PNG_URI + ")}</style><h1>Bonjour</h1><img id=a src=" + PNG_URI + "><img id=b src='" + PNG_URI + "'><img id=c src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath/%3E%3C/svg%3E\"><script>document.documentElement.dataset.script = \"run\";</script></html>");
 await writeFile(join(directory, "unknown.zip.html"), Buffer.concat([await readFile(join(directory, "universal.u.zip.html")), Buffer.from("<p>unknown</p>")]));
 const server = createServer(async (request, response) => {
 	try {
@@ -46,7 +49,7 @@ async function testEngine(engine) {
 		page.setDefaultTimeout(15000);
 		const errors = [];
 		page.on("pageerror", error => errors.push(error.message));
-		page.on("console", message => message.type() == "error" && !message.text().includes("font load failed") && errors.push(message.text()));
+		page.on("console", message => message.type() == "error" && !EXPECTED_MESSAGES.test(message.text()) && errors.push(message.text()));
 
 		for (const name of ["universal.u.zip.html", "faces.u.zip.html", "password.u.zip.html"]) {
 			await page.goto(editorURL);
@@ -113,8 +116,8 @@ async function testEngine(engine) {
 			viewer.on("dialog", dialog => dialog.accept("s3cret"));
 			for (const url of [editorURL + "saved/" + engine + "/" + encodeURIComponent(basename(path)), ...(/core.*\.(?:uni|pw|pdf|both|png)\./.test(name) ? [pathToFileURL(path).href] : [])]) {
 				await viewer.goto(url);
-				await viewer.waitForFunction(() => document.querySelector("#i") && document.querySelector("#i").naturalWidth, undefined, { timeout: 10000 }).catch(() => assert.fail(name + " is not displayed: " + url));
-				assert.deepEqual(await viewer.evaluate(() => [document.querySelector("h1").textContent, getComputedStyle(document.querySelector("h1")).color]), ["Bonsoir été", "rgb(1, 2, 3)"], name);
+				await viewer.waitForFunction(() => document.querySelector("#i") && document.querySelector("#i").naturalWidth && getComputedStyle(document.querySelector("h1")).color == "rgb(1, 2, 3)", undefined, { timeout: 10000 }).catch(() => assert.fail(name + " is not displayed: " + url));
+				assert.equal(await viewer.evaluate(() => document.querySelector("h1").textContent), "Bonsoir été", name);
 			}
 			await viewer.close();
 		}
@@ -139,12 +142,13 @@ async function testEngine(engine) {
 		await page.click("#text-apply");
 		await page.click("#preview");
 		const plainPreview = await getPreviewState(page);
-		assert.deepEqual([plainPreview[0], plainPreview[2]], ["Bonsoir", "BackCompat"]);
+		assert.deepEqual([plainPreview[0], ...plainPreview.slice(2)], ["Bonsoir", "BackCompat", null], "the preview, whose scripts must not run");
 		await page.click("#preview-close");
 		const plainPath = await save(page, output);
 		const plainViewer = await context.newPage();
 		await plainViewer.goto(pathToFileURL(plainPath).href);
-		assert.deepEqual(await plainViewer.evaluate(() => [document.querySelector("h1").textContent, ...[...document.images].map(image => image.naturalWidth)]), ["Bonsoir", 77, 77, 77]);
+		await plainViewer.waitForFunction(() => [...document.images].every(image => image.complete));
+		assert.deepEqual(await plainViewer.evaluate(() => [document.querySelector("h1").textContent, document.documentElement.dataset.script, ...[...document.images].map(image => image.naturalWidth)]), ["Bonsoir", "run", 77, 77, 77]);
 		await plainViewer.close();
 		let summary = "";
 		for (const realFile of realFiles) {
@@ -199,15 +203,18 @@ async function getRenderedState(context, path) {
 }
 
 async function getPreviewState(page) {
+	const start = Date.now();
 	let state;
-	for (let attempt = 0; attempt < 50 && !state; attempt++) {
+	await page.waitForSelector("#preview-dialog[open]");
+	while (!state && Date.now() - start < PREVIEW_TIMEOUT) {
 		await page.waitForTimeout(100);
 		const frame = page.frames().find(frame => frame.url().startsWith("blob:"));
 		state = frame && await frame.evaluate(() => {
 			const title = document.querySelector("h1");
-			return title && [title.textContent, getComputedStyle(document.body).fontFamily, document.compatMode];
+			return title && [title.textContent, getComputedStyle(document.body).fontFamily, document.compatMode, document.documentElement.dataset.script || null];
 		});
 	}
+	assert.ok(state, "the preview is empty: " + page.frames().map(frame => frame.url()).join());
 	return state;
 }
 
