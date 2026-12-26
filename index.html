@@ -5,20 +5,22 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta http-equiv="content-security-policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' data:; img-src blob: data:; font-src data:; media-src data:; frame-src data: blob:; form-action 'none'; base-uri 'none'">
-	<title>SingleFile editor</title>
+	<meta name="robots" content="noindex">
+	<title>SingleFile editor (beta)</title>
 	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 847 847' fill='%23083863'%3E%3Cpath fill='%2300acea' d='M120 0C76 0 40 36 40 80v565c0 44 36 80 80 80h407c44 0 80-36 80-80V197L418 0z'/%3E%3Cpath fill='%2300efd1' d='M607 197 418 0v126c0 45 27 71 71 71z'/%3E%3Crect width='224' height='38' x='151' y='329' rx='20'/%3E%3Crect width='278' height='38' x='151' y='422' rx='20'/%3E%3Crect width='216' height='38' x='151' y='515' rx='20'/%3E%3Ccircle fill='%23fedb41' cx='572' cy='612' r='235'/%3E%3Cpath transform='rotate(45 572 612)' d='M536 480q0-18 18-18h36q18 0 18 18v28h-72zM536 530h72v148l-36 78-36-78z'/%3E%3C/svg%3E">
 	<link rel="stylesheet" href="src/app.css">
 </head>
 
 <body>
 	<header>
-		<h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 847 847' fill='%23083863'%3E%3Cpath fill='%2300acea' d='M120 0C76 0 40 36 40 80v565c0 44 36 80 80 80h407c44 0 80-36 80-80V197L418 0z'/%3E%3Cpath fill='%2300efd1' d='M607 197 418 0v126c0 45 27 71 71 71z'/%3E%3Crect width='224' height='38' x='151' y='329' rx='20'/%3E%3Crect width='278' height='38' x='151' y='422' rx='20'/%3E%3Crect width='216' height='38' x='151' y='515' rx='20'/%3E%3Ccircle fill='%23fedb41' cx='572' cy='612' r='235'/%3E%3Cpath transform='rotate(45 572 612)' d='M536 480q0-18 18-18h36q18 0 18 18v28h-72zM536 530h72v148l-36 78-36-78z'/%3E%3C/svg%3E" width="32" height="32" alt=""> SingleFile editor</h1>
+		<h1><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 847 847' fill='%23083863'%3E%3Cpath fill='%2300acea' d='M120 0C76 0 40 36 40 80v565c0 44 36 80 80 80h407c44 0 80-36 80-80V197L418 0z'/%3E%3Cpath fill='%2300efd1' d='M607 197 418 0v126c0 45 27 71 71 71z'/%3E%3Crect width='224' height='38' x='151' y='329' rx='20'/%3E%3Crect width='278' height='38' x='151' y='422' rx='20'/%3E%3Crect width='216' height='38' x='151' y='515' rx='20'/%3E%3Ccircle fill='%23fedb41' cx='572' cy='612' r='235'/%3E%3Cpath transform='rotate(45 572 612)' d='M536 480q0-18 18-18h36q18 0 18 18v28h-72zM536 530h72v148l-36 78-36-78z'/%3E%3C/svg%3E" width="32" height="32" alt=""> SingleFile editor <span id="beta">beta</span></h1>
 		<button id="open" type="button">Open a file</button>
 	</header>
 	<main>
 		<section id="welcome">
 			<p>Drop a page saved with SingleFile here: HTML, self-extracting or ZIP file.</p>
 			<p>Remove, replace or edit what it holds, then save a new copy with the settings of the original. Everything stays on this computer.</p>
+			<p>This is a beta version: keep the original file, and check the copy.</p>
 		</section>
 		<p id="message" role="status" hidden></p>
 		<section id="archive" hidden>

@@ -30,6 +30,7 @@ import {
 	Uint8ArrayWriter,
 	ZipReader
 } from "../lib/core.js";
+import zipScript from "../lib/zip-script.js";
 import { getKind, getExtension, getPlaceholder, createError, REGEXP_INDEX, REGEXP_MANIFEST, ERROR_MULTIPAGE, ERROR_PASSWORD, ERROR_FORMAT, ERROR_UNSUPPORTED } from "./names.js";
 import { scanDataURIs, getTemplate, restoreData, restoreTemplate, getContainerType, decodeBytes, encodeBytes, unescapeHTML } from "./data-uris.js";
 
@@ -233,7 +234,7 @@ async function saveArchive(archive, { removed = new Map(), replaced = new Map(),
 	const pageData = { ...archive.pageData, content: indexContent };
 	const options = { ...archive.options };
 	const expected = new Map();
-	const blob = await createArchive(pageData, options, archive.options.selfExtractingArchive ? await getZipScript() : undefined, async zipWriter => {
+	const blob = await createArchive(pageData, options, archive.options.selfExtractingArchive ? zipScript : undefined, async zipWriter => {
 		for (const entry of archive.entries) {
 			const { name, zipEntry } = entry;
 			if (removedNames.has(name)) {
@@ -576,10 +577,6 @@ function getEntryData(entry, password) {
 
 async function getText(entry, password) {
 	return entry.uncompressedSize ? entry.getData(new TextWriter(), { password, checkCrc32: hasChecksum(entry) }) : "";
-}
-
-async function getZipScript() {
-	return (await import("../lib/zip-script.js")).default;
 }
 
 function parseManifest(text) {

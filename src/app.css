@@ -98,6 +98,15 @@ h1 {
 	margin: 0;
 }
 
+#beta {
+	font-size: 12px;
+	font-weight: normal;
+	padding: 1px 7px;
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	color: var(--muted);
+}
+
 #about {
 	margin: 24px 0 0;
 	font-size: 13px;
